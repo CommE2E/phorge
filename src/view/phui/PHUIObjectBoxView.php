@@ -99,9 +99,19 @@ final class PHUIObjectBoxView extends AphrontTagView {
     return $this;
   }
 
+  /**
+   * @param AphrontView $list
+   */
   public function setObjectList($list) {
     $this->objectList = $list;
     return $this;
+  }
+
+  /**
+   * @return AphrontView|null $list
+   */
+  public function getObjectList() {
+    return $this->objectList;
   }
 
   public function setTable($table) {

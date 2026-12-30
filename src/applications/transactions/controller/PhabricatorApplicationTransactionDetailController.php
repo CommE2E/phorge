@@ -1,7 +1,7 @@
 <?php
 
 final class PhabricatorApplicationTransactionDetailController
-  extends PhabricatorApplicationTransactionController {
+  extends PhorgeSingleApplicationTransactionController {
 
   private $objectHandle;
 
@@ -9,21 +9,19 @@ final class PhabricatorApplicationTransactionDetailController
     return true;
   }
 
-  public function handleRequest(AphrontRequest $request) {
-    // Users can end up on this page directly by following links in email,
-    // so we try to make it somewhat reasonable as a standalone page.
+  protected function handleTransaction(
+    PhabricatorApplicationTransaction $xaction) {
 
-    $viewer = $this->getViewer();
-    $phid = $request->getURIData('phid');
-
-    $xaction = id(new PhabricatorObjectQuery())
-      ->withPHIDs(array($phid))
-      ->setViewer($viewer)
-      ->executeOne();
-    if (!$xaction) {
+    // Non-text transactions (e.g. subscribers) have no Details View.
+    if (!$xaction->hasChangeDetails()) {
       return new Aphront404Response();
     }
 
+    $viewer = $this->getViewer();
+    $request = $this->getRequest();
+
+    // Users can end up on this page directly by following links in email,
+    // so we try to make it somewhat reasonable as a standalone page.
     $details = $xaction->renderChangeDetails($viewer);
 
     $object_phid = $xaction->getObjectPHID();

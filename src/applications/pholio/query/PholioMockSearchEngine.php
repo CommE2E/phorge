@@ -101,6 +101,7 @@ final class PholioMockSearchEngine extends PhabricatorApplicationSearchEngine {
       PhabricatorFileThumbnailTransform::TRANSFORM_PINBOARD);
 
     $board = new PHUIPinboardView();
+    $board->setNoDataString(pht('No mocks found.'));
     foreach ($mocks as $mock) {
 
       $image = $mock->getCoverFile();
@@ -116,8 +117,14 @@ final class PholioMockSearchEngine extends PhabricatorApplicationSearchEngine {
         ->setImageURI($image_uri)
         ->setImageSize($x, $y)
         ->setDisabled($mock->isClosed())
-        ->addIconCount('fa-picture-o', count($mock->getActiveImages()))
-        ->addIconCount('fa-trophy', $mock->getTokenCount());
+        ->addIconCount(
+          'fa-picture-o',
+          count($mock->getActiveImages()),
+          pht('%s Image(s)', new PhutilNumber(count($mock->getActiveImages()))))
+        ->addIconCount(
+          'fa-trophy',
+          $mock->getTokenCount(),
+          pht('%s Token(s)', new PhutilNumber($mock->getTokenCount())));
 
       if ($mock->getAuthorPHID()) {
         $author_handle = $handles[$mock->getAuthorPHID()];

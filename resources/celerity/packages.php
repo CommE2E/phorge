@@ -24,6 +24,7 @@ return array(
     'javelin-history',
     'javelin-router',
     'javelin-routable',
+    'phabricator-shaped-request',
     'javelin-behavior-aphront-basic-tokenizer',
     'javelin-behavior-workflow',
     'javelin-behavior-aphront-form-disable-on-submit',
@@ -32,7 +33,6 @@ return array(
     'javelin-behavior-phabricator-keyboard-shortcuts',
     'javelin-behavior-refresh-csrf',
     'javelin-behavior-phabricator-watch-anchor',
-    'javelin-behavior-phabricator-autofocus',
     'phuix-dropdown-menu',
     'phuix-action-list-view',
     'phuix-action-view',
@@ -57,6 +57,8 @@ return array(
     'javelin-behavior-phabricator-remarkup-assist',
     'phabricator-textareautils',
     'phabricator-file-upload',
+    'phabricator-drag-and-drop-file-upload',
+    'javelin-behavior-aphront-drag-and-drop-textarea',
     'javelin-behavior-global-drag-and-drop',
     'javelin-behavior-phabricator-reveal-content',
     'phui-hovercard',
@@ -79,7 +81,6 @@ return array(
     'javelin-behavior-high-security-warning',
     'javelin-behavior-read-only-warning',
     'javelin-scrollbar',
-    'javelin-behavior-scrollbar',
     'javelin-behavior-durable-column',
     'conpherence-thread-manager',
     'javelin-behavior-detect-timezone',
@@ -129,7 +130,6 @@ return array(
     'phui-oi-color-css',
     'phui-oi-big-ui-css',
     'phui-oi-drag-ui-css',
-    'phui-oi-simple-ui-css',
     'phui-oi-flush-ui-css',
     'global-drag-and-drop-css',
     'phui-spacing-css',
@@ -196,12 +196,8 @@ return array(
     'phui-formation-view-css',
   ),
   'differential.pkg.js' => array(
-    'phabricator-drag-and-drop-file-upload',
-    'phabricator-shaped-request',
-
     'javelin-behavior-differential-populate',
     'javelin-behavior-differential-diff-radios',
-    'javelin-behavior-aphront-drag-and-drop-textarea',
     'javelin-behavior-phabricator-object-selector',
     'javelin-behavior-repository-crossreference',
 
@@ -226,7 +222,6 @@ return array(
   'diffusion.pkg.js' => array(
     'javelin-behavior-diffusion-pull-lastmodified',
     'javelin-behavior-diffusion-commit-graph',
-    'javelin-behavior-audit-preview',
   ),
   'maniphest.pkg.css' => array(
     'maniphest-task-summary-css',

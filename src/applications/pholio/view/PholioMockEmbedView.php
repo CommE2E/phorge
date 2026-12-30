@@ -25,7 +25,8 @@ final class PholioMockEmbedView extends AphrontView {
     $thumbnail = null;
     if (!empty($this->images)) {
       $images_to_show = array_intersect_key(
-        $this->mock->getActiveImages(), array_flip($this->images));
+        mpull($mock->getActiveImages(), null, 'getID'),
+        array_flip($this->images));
     }
 
     $xform = PhabricatorFileTransform::getTransformByKey(
@@ -54,8 +55,14 @@ final class PholioMockEmbedView extends AphrontView {
       ->setImageURI($thumbnail)
       ->setImageSize($x, $y)
       ->setDisabled($mock->isClosed())
-      ->addIconCount('fa-picture-o', count($mock->getActiveImages()))
-      ->addIconCount('fa-trophy', $mock->getTokenCount());
+      ->addIconCount(
+        'fa-picture-o',
+        count($mock->getActiveImages()),
+        pht('%s Image(s)', new PhutilNumber(count($mock->getActiveImages()))))
+      ->addIconCount(
+        'fa-trophy',
+        $mock->getTokenCount(),
+        pht('%s Token(s)', new PhutilNumber($mock->getTokenCount())));
 
     return $item;
   }

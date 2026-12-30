@@ -27,7 +27,25 @@ final class PassphraseCredentialSearchEngine
       id(new PhabricatorSearchTextField())
         ->setLabel(pht('Name Contains'))
         ->setKey('name'),
+      id(new PhabricatorUsersSearchField())
+        ->setLabel(pht('Authors'))
+        ->setKey('authorPHIDs')
+        ->setAliases(array('author', 'authors', 'authorPHID'))
+        ->setDescription(
+          pht('Search for credentials with given authors.')),
+      id(new PhabricatorSearchSelectField())
+        ->setLabel(pht('Credential Type'))
+        ->setKey('credentialTypes')
+        ->setDescription(pht('Search for credentials with a given type.'))
+        ->setOptions($this->getCredentialTypeOptions()),
     );
+  }
+
+  private function getCredentialTypeOptions() {
+    $any = array('any' => 'Any');
+    $all_types = PassphraseCredentialType::getAllTypes();
+    $all_types = mpull($all_types, 'getCredentialTypeName');
+    return array_merge($any, $all_types);
   }
 
   protected function buildQueryFromParameters(array $map) {
@@ -37,8 +55,16 @@ final class PassphraseCredentialSearchEngine
       $query->withIsDestroyed($map['isDestroyed']);
     }
 
+    if ($map['authorPHIDs'] !== null) {
+      $query->withAuthors($map['authorPHIDs']);
+    }
+
     if (strlen($map['name'])) {
       $query->withNameContains($map['name']);
+    }
+
+    if ($map['credentialTypes'] !== null && $map['credentialTypes'] !== 'any') {
+      $query->withCredentialTypes(array($map['credentialTypes']));
     }
 
     return $query;
@@ -51,6 +77,7 @@ final class PassphraseCredentialSearchEngine
   protected function getBuiltinQueryNames() {
     return array(
       'active' => pht('Active Credentials'),
+      'authored' => pht('Authored'),
       'all' => pht('All Credentials'),
     );
   }
@@ -59,11 +86,15 @@ final class PassphraseCredentialSearchEngine
     $query = $this->newSavedQuery();
     $query->setQueryKey($query_key);
 
+    $viewer_phid = $this->requireViewer()->getPHID();
+
     switch ($query_key) {
       case 'all':
         return $query;
       case 'active':
         return $query->setParameter('isDestroyed', false);
+      case 'authored':
+        return $query->setParameter('authorPHIDs', array($viewer_phid));
     }
 
     return parent::buildSavedQueryFromBuiltin($query_key);
@@ -87,6 +118,7 @@ final class PassphraseCredentialSearchEngine
     foreach ($credentials as $credential) {
 
       $item = id(new PHUIObjectItemView())
+        ->setViewer($viewer)
         ->setObjectName('K'.$credential->getID())
         ->setHeader($credential->getName())
         ->setHref('/K'.$credential->getID())

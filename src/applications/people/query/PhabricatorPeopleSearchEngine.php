@@ -13,7 +13,6 @@ final class PhabricatorPeopleSearchEngine
 
   public function newQuery() {
     return id(new PhabricatorPeopleQuery())
-      ->needPrimaryEmail(true)
       ->needProfileImage(true);
   }
 
@@ -247,10 +246,10 @@ final class PhabricatorPeopleSearchEngine
 
     assert_instances_of($users, PhabricatorUser::class);
 
-    $request = $this->getRequest();
     $viewer = $this->requireViewer();
 
-    $list = new PHUIObjectItemListView();
+    $list = id(new PHUIObjectItemListView())
+      ->setViewer($viewer);
 
     $is_approval = ($query->getQueryKey() == 'approval');
 

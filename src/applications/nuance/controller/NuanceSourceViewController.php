@@ -14,8 +14,6 @@ final class NuanceSourceViewController
       return new Aphront404Response();
     }
 
-    $source_id = $source->getID();
-
     $header = $this->buildHeaderView($source);
     $curtain = $this->buildCurtain($source);
     $properties = $this->buildPropertyView($source);
@@ -64,9 +62,6 @@ final class NuanceSourceViewController
   private function buildCurtain(NuanceSource $source) {
     $viewer = $this->getViewer();
     $id = $source->getID();
-
-    $actions = id(new PhabricatorActionListView())
-      ->setUser($viewer);
 
     $can_edit = PhabricatorPolicyFilter::hasCapability(
       $viewer,

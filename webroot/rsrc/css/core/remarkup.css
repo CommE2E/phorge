@@ -82,6 +82,8 @@
 }
 
 .phabricator-remarkup tt.remarkup-monospaced {
+  font-family: "Menlo", "Consolas", "Monaco", monospace;
+  font-size: 0.85em;
   color: {$blacktext};
   background: rgba({$alphablue},0.1);
   padding: 1px 4px;
@@ -169,7 +171,6 @@
   line-height: 1.7em;
 }
 
-.phabricator-remarkup li.phantom-item,
 .phabricator-remarkup li.phantom-item {
   list-style-type: none;
 }
@@ -529,7 +530,7 @@ var.remarkup-assist-textarea {
 }
 
 .remarkup-assist-textarea:focus {
-  border: 1px solid rgba(82, 168, 236, 0.8);
+  border-color: {$greyborder};
 }
 
 .remarkup-assist-bar {
@@ -577,7 +578,7 @@ var.remarkup-assist-textarea {
   height: 18px;
   margin: 7px 6px;
 
-  width: 0px;
+  width: 0;
   border-right: 1px solid {$lightgreyborder};
 }
 
@@ -588,11 +589,11 @@ var.remarkup-assist-textarea {
 }
 
 .remarkup-cowsay {
-  white-space: pre-wrap;
+  white-space: pre;
 }
 
 .remarkup-figlet {
-  white-space: pre-wrap;
+  white-space: pre;
 }
 
 .remarkup-assist {
@@ -804,7 +805,7 @@ var.remarkup-assist-textarea {
   left: 64px;
   right: 64px;
   border-radius: 3px;
-  box-shadow: 0px 4px 32px #555;
+  box-shadow: 0 4px 32px #555;
 }
 
 .remarkup-control-fullscreen-mode .remarkup-assist-button {

@@ -47,6 +47,9 @@ final class PHUIObjectItemView extends AphrontTagView {
     return $this->disabled;
   }
 
+  /**
+   * @param PhutilSafeHTML $icon
+   */
   public function addHeadIcon($icon) {
     $this->headIcons[] = $icon;
     return $this;
@@ -57,20 +60,33 @@ final class PHUIObjectItemView extends AphrontTagView {
     return $this;
   }
 
+  /**
+   * @param bool $grippable
+   */
   public function setGrippable($grippable) {
     $this->grippable = $grippable;
     return $this;
   }
 
+  /**
+   * @return bool|null
+   */
   public function getGrippable() {
     return $this->grippable;
   }
 
+  /**
+   * @param string $effect One of the strings 'highlighted', 'selected', or
+   *  'visited'
+   */
   public function setEffect($effect) {
     $this->effect = $effect;
     return $this;
   }
 
+  /**
+   * @return string One of the strings 'highlighted', 'selected', or 'visited'
+   */
   public function getEffect() {
     return $this->effect;
   }
@@ -112,6 +128,9 @@ final class PHUIObjectItemView extends AphrontTagView {
     return $this;
   }
 
+  /**
+   * @param string $subhead
+   */
   public function setSubHead($subhead) {
     $this->subhead = $subhead;
     return $this;
@@ -122,6 +141,10 @@ final class PHUIObjectItemView extends AphrontTagView {
     return $this;
   }
 
+  /**
+   * @param float $num
+   * @param string $noun
+   */
   public function setCountdown($num, $noun) {
     $this->countdownNum = $num;
     $this->countdownNoun = $noun;
@@ -196,6 +219,9 @@ final class PHUIObjectItemView extends AphrontTagView {
     return $this->hasSpriteImage;
   }
 
+  /**
+   * @param string $image File URI
+   */
   public function setCoverImage($image) {
     $this->coverImage = $image;
     return $this;
@@ -220,6 +246,11 @@ final class PHUIObjectItemView extends AphrontTagView {
     return $this;
   }
 
+  /**
+   * Make the entire area of the item one single link to $this->href.
+   *
+   * @param bool $clickable
+   */
   public function setClickable($clickable) {
     $this->clickable = $clickable;
     return $this;
@@ -252,6 +283,9 @@ final class PHUIObjectItemView extends AphrontTagView {
     return $this;
   }
 
+  /**
+   * @return FuelMenuItemView
+   */
   public function newMenuItem() {
     if (!$this->menu) {
       $this->menu = new FuelMenuView();
@@ -260,6 +294,9 @@ final class PHUIObjectItemView extends AphrontTagView {
     return $this->menu->newItem();
   }
 
+  /**
+   * @return FuelMapView
+   */
   public function newMapView() {
     $list = id(new FuelMapView())
       ->addClass('fuel-map-property-list');
@@ -297,11 +334,18 @@ final class PHUIObjectItemView extends AphrontTagView {
     return $this;
   }
 
+  /**
+   * Render a colored border on the left. Used for cards on workboards.
+   * @param string $bar_color
+   */
   public function setBarColor($bar_color) {
     $this->barColor = $bar_color;
     return $this;
   }
 
+  /**
+   * @return string
+   */
   public function getBarColor() {
     return $this->barColor;
   }
@@ -406,10 +450,7 @@ final class PHUIObjectItemView extends AphrontTagView {
     }
 
     if ($this->getClickable()) {
-      Javelin::initBehavior('linked-container');
-
       $item_classes[] = 'phui-oi-linked-container';
-      $sigils[] = 'linked-container';
     }
 
     return array(
@@ -426,11 +467,9 @@ final class PHUIObjectItemView extends AphrontTagView {
 
     $header_name = array();
 
-    if ($viewer) {
-      $header_name[] = id(new PHUISpacesNamespaceContextView())
-        ->setViewer($viewer)
-        ->setObject($this->object);
-    }
+    $header_name[] = id(new PHUISpacesNamespaceContextView())
+      ->setViewer($viewer)
+      ->setObject($this->object);
 
     if ($this->objectName) {
       $header_name[] = array(
@@ -453,7 +492,7 @@ final class PHUIObjectItemView extends AphrontTagView {
     }
 
     $header_link = phutil_tag(
-      $this->href ? 'a' : 'div',
+      ($this->href && !$this->getClickable()) ? 'a' : 'div',
       array(
         'href' => $this->href,
         'class' => 'phui-oi-link',
@@ -701,7 +740,8 @@ final class PHUIObjectItemView extends AphrontTagView {
         $this->getImageIcon());
     }
 
-    if ($image && (phutil_nonempty_stringlike($this->href) ||
+    if ($image && !$this->getClickable() &&
+        (phutil_nonempty_stringlike($this->href) ||
         phutil_nonempty_stringlike($this->imageHref))) {
       $image_href = ($this->imageHref) ? $this->imageHref : $this->href;
       $image = phutil_tag(
@@ -904,7 +944,21 @@ final class PHUIObjectItemView extends AphrontTagView {
         $frame_content,
       ));
 
-    return $frame;
+    $link_container = null;
+    if ($this->href && $this->getClickable()) {
+      $link_container = phutil_tag(
+      'a',
+      array(
+        'href' => $this->href,
+        'class' => 'phui-oi-frame-link',
+        'title' => $title_text,
+      ),
+      array(
+        $frame,
+      ));
+    }
+
+    return $link_container ?? $frame;
   }
 
   private function renderStatusIcon($icon, $label) {

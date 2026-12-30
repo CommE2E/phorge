@@ -23,6 +23,9 @@ final class DiffusionBranchListView extends DiffusionView {
     return $this;
   }
 
+  /**
+   * @return PHUIObjectItemListView
+   */
   public function render() {
     $drequest = $this->getDiffusionRequest();
     $current_branch = $drequest->getBranch();
@@ -32,13 +35,13 @@ final class DiffusionBranchListView extends DiffusionView {
     require_celerity_resource('diffusion-css');
 
     $buildables = $this->loadBuildables($commits);
-    $have_builds = false;
 
     $can_close_branches = ($repository->isHg());
 
     Javelin::initBehavior('phabricator-tooltips');
 
     $list = id(new PHUIObjectItemListView())
+      ->setViewer($viewer)
       ->addClass('diffusion-history-list')
       ->addClass('diffusion-branch-list');
 
@@ -74,6 +77,7 @@ final class DiffusionBranchListView extends DiffusionView {
               ->setTag('a')
               ->setIcon('fa-balance-scale')
               ->setToolTip(pht('Compare'))
+              ->setAuralLabel(pht('Compare'))
               ->setButtonType(PHUIButtonView::BUTTONTYPE_SIMPLE)
               ->setWorkflow(true)
               ->setHref($compare_uri));
@@ -92,6 +96,7 @@ final class DiffusionBranchListView extends DiffusionView {
           ->setHref($browse_href)
           ->setTag('a')
           ->setTooltip(pht('Browse'))
+          ->setAuralLabel(pht('Browse'))
           ->setButtonType(PHUIButtonView::BUTTONTYPE_SIMPLE));
 
       $commit_link = $repository->getCommitURI(

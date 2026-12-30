@@ -7,7 +7,6 @@ final class PHUIObjectItemListView extends AphrontTagView {
   private $pager;
   private $noDataString;
   private $flush;
-  private $simple;
   private $big;
   private $drag;
   private $allowEmptyList;
@@ -23,11 +22,18 @@ final class PHUIObjectItemListView extends AphrontTagView {
     return $this->allowEmptyList;
   }
 
+  public function isEmpty() {
+    return empty($this->items);
+  }
+
   public function setFlush($flush) {
     $this->flush = $flush;
     return $this;
   }
 
+  /**
+   * @deprecated Do not use. Creates invalid HTML (a h1 element inside of ul).
+   */
   public function setHeader($header) {
     $this->header = $header;
     return $this;
@@ -35,11 +41,6 @@ final class PHUIObjectItemListView extends AphrontTagView {
 
   public function setPager($pager) {
     $this->pager = $pager;
-    return $this;
-  }
-
-  public function setSimple($simple) {
-    $this->simple = $simple;
     return $this;
   }
 
@@ -94,11 +95,6 @@ final class PHUIObjectItemListView extends AphrontTagView {
       require_celerity_resource('phui-oi-flush-ui-css');
     }
 
-    if ($this->simple) {
-      $classes[] = 'phui-oi-list-simple';
-      require_celerity_resource('phui-oi-simple-ui-css');
-    }
-
     if ($this->big) {
       $classes[] = 'phui-oi-list-big';
       require_celerity_resource('phui-oi-big-ui-css');
@@ -130,13 +126,8 @@ final class PHUIObjectItemListView extends AphrontTagView {
     }
 
     if ($this->items) {
-      if ($viewer) {
-        foreach ($this->items as $item) {
-          $item->setViewer($viewer);
-        }
-      }
-
       foreach ($this->items as $item) {
+        $item->setViewer($viewer);
         $item->addClass($this->itemClass);
       }
 

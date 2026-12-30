@@ -59,7 +59,9 @@ final class PhabricatorTokenGivenSearchEngine
       $tokens = mpull($tokens, null, 'getPHID');
     }
 
-    $list = new PHUIObjectItemListView();
+    $list = id(new PHUIObjectItemListView())
+      ->setViewer($viewer);
+
     foreach ($tokens_given as $token_given) {
       $handle = $handles[$token_given->getObjectPHID()];
       $token = idx($tokens, $token_given->getTokenPHID());
@@ -68,7 +70,15 @@ final class PhabricatorTokenGivenSearchEngine
       $item->setHeader($handle->getFullName());
       $item->setHref($handle->getURI());
 
-      $item->addAttribute($token->renderIcon());
+      $aural = javelin_tag(
+        'span',
+        array(
+          'aural' => true,
+        ),
+        pht(
+          '"%s" token',
+          $token->getName()));
+      $item->addAttribute(array($aural, $token->renderIcon()));
 
       $item->addAttribute(
         pht(

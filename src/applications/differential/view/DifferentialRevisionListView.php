@@ -57,7 +57,7 @@ final class DifferentialRevisionListView extends AphrontView {
   }
 
   /**
-   * @return PHUIObjectItemListView
+   * @return PHUIObjectBoxView
    */
   public function render() {
     $viewer = $this->getViewer();
@@ -102,7 +102,8 @@ final class DifferentialRevisionListView extends AphrontView {
 
     $handles = $viewer->loadHandles($handle_phids);
 
-    $list = new PHUIObjectItemListView();
+    $list = id(new PHUIObjectItemListView())
+      ->setViewer($viewer);
     foreach ($this->revisions as $key => $revision) {
       $item = id(new PHUIObjectItemView())
         ->setViewer($viewer);
@@ -110,22 +111,8 @@ final class DifferentialRevisionListView extends AphrontView {
       $icons = array();
 
       $phid = $revision->getPHID();
-      $flag = $revision->getFlag($viewer);
-      if ($flag) {
-        $flag_class = PhabricatorFlagColor::getCSSClass($flag->getColor());
-        $icons['flag'] = phutil_tag(
-          'div',
-          array(
-            'class' => 'phabricator-flag-icon '.$flag_class,
-          ),
-          '');
-      }
 
       $modified = $revision->getDateModified();
-
-      if (isset($icons['flag'])) {
-        $item->addHeadIcon($icons['flag']);
-      }
 
       $item->setObjectName($revision->getMonogram());
       $item->setHeader($revision->getTitle());
@@ -216,11 +203,21 @@ final class DifferentialRevisionListView extends AphrontView {
       } else {
         $list->setHeaderText($this->header);
       }
-    } else {
-      $list->setHeader($this->header);
-    }
 
-    return $list;
+      return $list;
+
+    } else {
+      if ($this->header) {
+        $header = id(new PHUIHeaderView())
+          ->setHeader($this->header);
+      } else {
+        $header = null;
+      }
+
+      return id(new PHUIObjectBoxView())
+        ->setHeader($header)
+        ->setObjectList($list);
+    }
   }
 
   private function renderRevisionSize(DifferentialRevision $revision) {

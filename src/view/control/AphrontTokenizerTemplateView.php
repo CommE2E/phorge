@@ -8,11 +8,17 @@ final class AphrontTokenizerTemplateView extends AphrontView {
   private $browseURI;
   private $initialValue;
 
+  /**
+   * @param string $browse_uri /typeahead/browse/* URI of a datasource
+   */
   public function setBrowseURI($browse_uri) {
     $this->browseURI = $browse_uri;
     return $this;
   }
 
+  /**
+   * @param string $id HTML id of the tokenizer div container
+   */
   public function setID($id) {
     $this->id = $id;
     return $this;
@@ -31,6 +37,9 @@ final class AphrontTokenizerTemplateView extends AphrontView {
     return $this->value;
   }
 
+  /**
+   * @param string $name Field name
+   */
   public function setName($name) {
     $this->name = $name;
     return $this;
@@ -49,6 +58,9 @@ final class AphrontTokenizerTemplateView extends AphrontView {
     return $this->initialValue;
   }
 
+  /**
+   * @return PhutilSafeHTML
+   */
   public function render() {
     require_celerity_resource('aphront-tokenizer-control-css');
 
@@ -72,19 +84,22 @@ final class AphrontTokenizerTemplateView extends AphrontView {
     $content[] = $input;
     $content[] = phutil_tag('div', array('style' => 'clear: both;'), '');
 
-    $container = javelin_tag(
-      'div',
-      array(
-        'id' => $id,
-        'class' => 'jx-tokenizer-container',
-        'sigil' => 'tokenizer-container',
-      ),
-      $content);
+    $container_attributes = array(
+      'class' => 'jx-tokenizer-container',
+      'sigil' => 'tokenizer-container',
+    );
+
+    if ($id !== null) {
+      $container_attributes['id'] = $id;
+    }
+
+    $container = javelin_tag('div', $container_attributes, $content);
 
     $browse = id(new PHUIButtonView())
       ->setTag('a')
       ->setIcon('fa-search')
       ->addClass('tokenizer-browse-button')
+      ->setAuralLabel('Browse')
       ->setColor(PHUIButtonView::GREY)
       ->addSigil('tokenizer-browse');
 

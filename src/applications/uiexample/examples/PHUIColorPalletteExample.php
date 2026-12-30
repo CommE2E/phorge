@@ -85,9 +85,7 @@ final class PHUIColorPalletteExample extends PhabricatorUIExample {
 
 
     $c_column = array();
-    $url = array();
     foreach ($colors as $color => $name) {
-      $url[] = $color;
       $c_column[] = phutil_tag(
         'div',
         array(
@@ -96,14 +94,6 @@ final class PHUIColorPalletteExample extends PhabricatorUIExample {
         ),
         $name.' #'.$color);
     }
-
-    $color_url = phutil_tag(
-      'a',
-      array(
-        'href' => 'https://color.hailpixel.com/#'.implode(',', $url),
-        'class' => 'button button-grey mlb',
-      ),
-      pht('Color Palette'));
 
     $wrap1 = id(new PHUIObjectBoxView())
       ->setHeaderText(pht('Greys'))

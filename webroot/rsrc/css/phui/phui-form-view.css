@@ -25,9 +25,12 @@
   color: {$bluetext};
 }
 
-.device-phone .phui-form-view label.aphront-form-label,
 .phui-form-full-width.phui-form-view label.aphront-form-label {
   display: block;
+}
+
+.device-phone .phui-form-view label.aphront-form-label,
+.phui-form-full-width.phui-form-view label.aphront-form-label {
   float: none;
   text-align: left;
   width: 100%;
@@ -44,9 +47,13 @@
 .device .aphront-form-input select,
 .device .aphront-form-input pre,
 .phui-form-full-width .aphront-form-input {
-  margin-left: 0%;
-  margin-right: 0%;
+  margin-left: 0;
+  margin-right: 0;
   width: 100%;
+}
+
+.device-phone .phui-comment-action .aphront-form-input {
+  width: calc(100% - 30px);
 }
 
 .aphront-form-input *::-webkit-input-placeholder {
@@ -59,9 +66,9 @@
 }
 
 .aphront-form-input > input[type="file"] {
-  max-width: stretch;
   max-width: -moz-available;
   max-width: -webkit-fill-available;
+  max-width: stretch;
 }
 
 .aphront-form-error {
@@ -83,6 +90,10 @@
 .device-phone .aphront-form-error,
 .phui-form-full-width .aphront-form-error {
   display: none;
+}
+
+.device-phone .phui-comment-action .aphront-form-error {
+  display: inline-block;
 }
 
 .device-phone .aphront-form-label .aphront-form-error,
@@ -113,10 +124,6 @@
 .aphront-form-input.has-copy-button .button {
   vertical-align: middle;
   margin-left: 4px;
-}
-
-.aphront-form-cvc-input input {
-  width: 64px;
 }
 
 .aphront-form-input textarea {
@@ -168,17 +175,19 @@
 }
 
 .aphront-form-instructions {
-  width: 60%;
+  font-size: {$smallerfontsize};
+  color: {$bluetext};
+  margin-right: 20%;
   margin-left: 20%;
-  padding: 12px 4px;
-  color: {$darkbluetext};
+  line-height: 16px;
+  padding: 2px 4px 12px;
 }
 
 .device .aphront-form-instructions,
 .phui-form-full-width .aphront-form-instructions {
   width: auto;
   margin: 0;
-  padding: 12px 8px 8px;
+  padding: 2px 8px 12px;
 }
 
 .aphront-form-control-markup .aphront-form-input {
@@ -190,40 +199,50 @@
   line-height: 28px;
 }
 
-table.aphront-form-control-radio-layout,
-table.aphront-form-control-checkbox-layout {
+ul.aphront-form-control-radio-layout,
+div.aphront-form-control-checkbox-layout {
   margin-top: 4px !important;
   font-size: {$normalfontsize};
 }
 
-table.aphront-form-control-radio-layout th {
+ul.aphront-form-control-radio-layout li {
+  padding-bottom: 6px;
+}
+
+ul.aphront-form-control-radio-layout li span {
   padding-left: 8px;
-  padding-bottom: 8px;
+}
+
+ul.aphront-form-control-radio-layout li span label {
   font-weight: bold;
   color: {$darkgreytext};
+  vertical-align: middle;
 }
 
-
-table.aphront-form-control-checkbox-layout th {
-  padding-top: 2px;
-  padding-left: 8px;
+div.checkbox-entry {
   padding-bottom: 4px;
+}
+
+label.checkbox-label {
+  text-align: left;
+  padding-left: 8px;
   color: {$darkgreytext};
 }
 
-.aphront-form-control-radio-layout td input,
-.aphront-form-control-checkbox-layout td input {
+.aphront-form-control-radio-layout span input {
+  vertical-align: top;
   margin-top: 4px;
   width: auto;
 }
 
 .aphront-form-control-radio-layout label.disabled,
-.aphront-form-control-checkbox-layout label.disabled {
+label.checkbox-label.disabled {
   color: {$greytext};
 }
 
 .aphront-form-radio-caption {
   margin-top: 4px;
+  margin-left: 22px;
   font-size: {$smallerfontsize};
   font-weight: normal;
   color: {$bluetext};
@@ -315,6 +334,10 @@ body .phui-form-view .remarkup-assist-textarea.aphront-textarea-drag-and-drop {
   padding: 1px;
   font-size: {$smallerfontsize};
   text-align: center;
+  background-color: {$page.content};
+  border: 1px solid {$lightgreyborder};
+  box-shadow: {$dropshadow};
+  border-radius: 3px;
 }
 
 .fancy-datepicker-core .month-table,
@@ -375,7 +398,7 @@ body .phui-form-view .remarkup-assist-textarea.aphront-textarea-drag-and-drop {
 
 .fancy-datepicker-core .day-table td.day-name {
   background: transparent;
-  border: 1px transparent;
+  border: 1px solid transparent;
   vertical-align: bottom;
   color: {$lightgreytext};
 }
@@ -403,13 +426,6 @@ body .phui-form-view .remarkup-assist-textarea.aphront-textarea-drag-and-drop {
 
 .picker-open .calendar-button .phui-icon-view {
   color: {$sky};
-}
-
-.fancy-datepicker-core {
-  background-color: {$page.content};
-  border: 1px solid {$lightgreyborder};
-  box-shadow: {$dropshadow};
-  border-radius: 3px;
 }
 
 /* When the activation checkbox for the control is toggled off, visually
@@ -465,11 +481,6 @@ properly, and submit values. */
   width: 180px;
 }
 
-.phui-form-iconset-table td {
-  vertical-align: middle;
-  padding: 4px 0;
-}
-
 .phui-form-iconset-table .phui-form-iconset-button-cell {
   padding: 4px 8px;
 }
@@ -489,7 +500,7 @@ properly, and submit values. */
 }
 
 .phui-form-static-action {
-  height: 28px;
+  min-height: 28px;
   line-height: 28px;
   color: {$bluetext};
 }
@@ -507,7 +518,13 @@ properly, and submit values. */
   margin-left: 4px;
 }
 
+.phui-form-timer-box {
+  display: flex;
+  align-items: center;
+}
+
 .phui-form-timer-icon {
+  flex-shrink: 0;
   width: 28px;
   height: 28px;
   padding: 4px;

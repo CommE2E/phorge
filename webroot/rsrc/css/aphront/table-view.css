@@ -4,7 +4,6 @@
 
 .aphront-table-wrap {
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
 }
 
 .aphront-table-view {
@@ -212,7 +211,7 @@ th.aphront-table-view-sortable-selected {
 
 .aphront-table-view td.icon, .aphront-table-view th.icon {
   width: 1px;
-  padding: 0px;
+  padding: 0;
 }
 
 .aphront-table-view td.icon + td.icon {
@@ -303,7 +302,7 @@ span.single-display-line-content {
 
 .aphront-table-view td.radio {
   text-align: center;
-  padding: 2px 4px 0px;
+  padding: 2px 4px 0;
 }
 
 .aphront-table-view th.center,
@@ -375,4 +374,8 @@ span.single-display-line-content {
   display: block;
   width: 180px;
   float: none;
+}
+
+.aphront-table-view td a[data-unit]::after {
+  content: " " attr(data-unit);
 }

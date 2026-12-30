@@ -8,7 +8,7 @@ final class CelerityDarkModePostprocessor
   }
 
   public function getPostprocessorName() {
-    return pht('Dark Mode (Experimental)');
+    return pht('Dark Mode');
   }
 
   public function buildVariables() {
@@ -218,9 +218,16 @@ final class CelerityDarkModePostprocessor
       'gentle.highlight' => '#105356',
       'gentle.highlight.border' => '#0c3e40',
 
+      'highlight.bright' => '#563D68',
+
       'paste.content' => '#222222',
       'paste.border' => '#000000',
       'paste.highlight' => '#121212',
+
+      // Dark tints so the light blame text stays readable.
+      'blame.tint.saturation' => '0.40',
+      'blame.tint.value.min' => '0.28',
+      'blame.tint.value.max' => '0.42',
 
       // Background color for "most" themes.
       'page.background' => '#223246',
@@ -233,7 +240,8 @@ final class CelerityDarkModePostprocessor
 
       'navigation-menu-selection-background' => 'rgba(255, 255, 255,.2)',
       'navigation-menu-hover-background' => 'rgba(255,255,255,.1)',
-      'workboard-column-background' => 'rgba(60,90,120,.55)',
+      'workboard-column-background-milestone' => 'rgba(60,90,120,.55)',
+      'workboard-column-disabled-card' => 'rgba(90,150,210,.1)',
       'form-inset-background' => '#1c293b',
 
       // Buttons

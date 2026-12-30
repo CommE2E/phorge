@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Dialog which lists objects to select/set/remove and/or selected, e.g. for
+ * "Browse Projects" or "Edit Parent Tasks"
+ */
 final class PhabricatorObjectSelectorDialog extends Phobject {
 
   private $user;
@@ -16,7 +20,6 @@ final class PhabricatorObjectSelectorDialog extends Phobject {
   private $title;
   private $header;
   private $buttonText;
-  private $instructions;
 
   public function setUser($user) {
     $this->user = $user;
@@ -95,6 +98,9 @@ final class PhabricatorObjectSelectorDialog extends Phobject {
     return $this->maximumSelectionSize;
   }
 
+  /**
+   * @return AphrontDialogView
+   */
   public function buildDialog() {
     $user = $this->user;
 
@@ -128,17 +134,23 @@ final class PhabricatorObjectSelectorDialog extends Phobject {
         'id'     => $search_id,
       ),
       phutil_tag(
-        'table',
+        'div',
         array('class' => 'phabricator-object-selector-search'),
         phutil_tag('tr', array(), array(
           phutil_tag(
-            'td',
+            'div',
             array('class' => 'phabricator-object-selector-search-filter'),
             phutil_tag('select', array('id' => $filter_id), $options)),
           phutil_tag(
-            'td',
+            'div',
             array('class' => 'phabricator-object-selector-search-text'),
-            phutil_tag('input', array('id' => $query_id, 'type' => 'text'))),
+            phutil_tag(
+              'input',
+              array(
+                'id' => $query_id,
+                'type' => 'text',
+                'placeholder' => pht('Type the name of an object...'),
+              ))),
         ))));
 
     $result_box = phutil_tag(

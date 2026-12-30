@@ -14,7 +14,7 @@ input[type="submit"] {
 button:focus,
 a.button:focus {
   outline: 0;
-  box-shadow: 0 0 2pt 2pt rgba(82, 168, 236, 0.7);
+  box-shadow: 0 0 1pt 1pt rgba(82, 168, 236, 0.7) inset;
 }
 
 button,
@@ -36,11 +36,7 @@ input[type="submit"] {
 }
 
 button .phui-icon-view,
-a.button .phui-icon-view,
-button.button-green .phui-icon-view,
-a.button.button-green .phui-icon-view,
-button.button-red .phui-icon-view,
-a.button.button-red .phui-icon-view {
+a.button .phui-icon-view {
   color: white;
 }
 
@@ -112,7 +108,6 @@ a.phuix-dropdown-open {
 a.button:hover,
 button:hover {
   text-decoration: none;
-  background-color: #2980b9;
   background-image: {$blue.button.hover};
   border-color: #115988;
   transition: 0.1s;
@@ -128,7 +123,6 @@ button.button-grey:hover {
 a.button.button-green:hover,
 button.button-green:hover {
   border-color: #127336;
-  background-color: #0DAD48;
   background-image: {$green.button.hover};
   transition: 0.1s;
 }
@@ -136,7 +130,6 @@ button.button-green:hover {
 a.button.button-red:hover,
 button.button-red:hover {
   border-color: #79150b;
-  background-color: #0DAD48;
   background-image: {$red.button.hover};
   transition: 0.1s;
 }

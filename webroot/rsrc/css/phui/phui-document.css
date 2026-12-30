@@ -14,11 +14,6 @@
   margin: 16px auto;
 }
 
-.device-desktop .phui-document-fluid .phui-document-view {
-  max-width: none;
-  margin: 16px;
-}
-
 /* Fix so that Phriction Document preview is the same width as the document */
 .device-desktop .phui-remarkup-preview .phui-document-view {
   width: 800px;
@@ -27,18 +22,6 @@
 .phui-document-content .phui-header-shell {
   border-top: none;
   border-bottom: 1px solid {$lightblueborder};
-}
-
-.phui-document-content
-  .phui-header-shell.phui-header-no-background {
-  border-bottom: 1px solid {$thinblueborder};
-  margin: 0 0 16px 0;
-}
-
-.phui-document-content
-  .phui-header-shell.phui-header-no-background
-  .phui-header-view {
-  padding: 8px 0 4px;
 }
 
 .legalpad .phui-document-content .phui-property-list-view {
@@ -77,7 +60,7 @@
 }
 
 .phui-document-view .phui-property-list-section-header {
-  padding: 20px 24px 0px;
+  padding: 20px 24px 0;
   border-top: none;
 }
 

@@ -12,6 +12,7 @@ final class HeraldRuleSearchEngine extends PhabricatorApplicationSearchEngine {
 
   public function newQuery() {
     return id(new HeraldRuleQuery())
+      ->needConditionsAndActions(true)
       ->needValidateAuthors(true);
   }
 
@@ -44,6 +45,8 @@ final class HeraldRuleSearchEngine extends PhabricatorApplicationSearchEngine {
       id(new PhabricatorSearchThreeStateField())
         ->setLabel(pht('Active Rules'))
         ->setKey('active')
+        ->setDescription(
+          pht('Search for rules whether they get executed.'))
         ->setOptions(
           pht('(Show All)'),
           pht('Show Only Active Rules'),
@@ -51,6 +54,8 @@ final class HeraldRuleSearchEngine extends PhabricatorApplicationSearchEngine {
       id(new PhabricatorSearchThreeStateField())
         ->setLabel(pht('Disabled Rules'))
         ->setKey('disabled')
+        ->setDescription(
+          pht('Search for rules with a specific status set.'))
         ->setOptions(
           pht('(Show All)'),
           pht('Show Only Disabled Rules'),
@@ -58,6 +63,8 @@ final class HeraldRuleSearchEngine extends PhabricatorApplicationSearchEngine {
       id(new PhabricatorPHIDsSearchField())
         ->setLabel(pht('Affected Objects'))
         ->setKey('affectedPHIDs')
+        ->setDescription(
+          pht('Search for rules by affected items.'))
         ->setAliases(array('affectedPHID')),
     );
   }
@@ -172,6 +179,26 @@ final class HeraldRuleSearchEngine extends PhabricatorApplicationSearchEngine {
       ->addAction($create_button);
 
       return $view;
+  }
+
+  public function addNavigationItems(PHUIListView $menu) {
+    parent::addNavigationItems($menu);
+
+    $menu->newLabel(pht('Utilities'));
+    $menu->newLink(
+      pht('Test Console'),
+      $this->getURI('test/'),
+      'test');
+    $menu->newLink(
+      pht('Transcripts'),
+      $this->getURI('transcript/'),
+      'transcript');
+
+    $menu->newLabel(pht('Webhooks'));
+    $menu->newLink(
+      pht('Webhooks'),
+      $this->getURI('webhook/'),
+      'webhook');
   }
 
 }

@@ -74,12 +74,15 @@ final class PhabricatorProjectTrigger
     return pht('Trigger %d', $this->getID());
   }
 
+  /**
+   * @return $this
+   */
   public function setRuleset(array $ruleset) {
     // Clear any cached trigger rules, since we're changing the ruleset
     // for the trigger.
     $this->triggerRules = null;
 
-    parent::setRuleset($ruleset);
+    return parent::setRuleset($ruleset);
   }
 
   public function getTriggerRules($viewer = null) {
@@ -203,7 +206,9 @@ final class PhabricatorProjectTrigger
     return $trigger_rules;
   }
 
-
+  /**
+   * @return array<PhabricatorProjectDropEffect>
+   */
   public function getDropEffects() {
     $effects = array();
 
@@ -314,6 +319,7 @@ final class PhabricatorProjectTrigger
       case PhabricatorPolicyCapability::CAN_EDIT:
         return $this->getEditPolicy();
     }
+    return PhabricatorPolicies::getFallbackPolicy($capability);
   }
 
   public function hasAutomaticCapability($capability, PhabricatorUser $viewer) {

@@ -1,5 +1,8 @@
 <?php
 
+/**
+ * Render the user account menu dropdown in the top bar
+ */
 final class PeopleMainMenuBarExtension
   extends PhabricatorMainMenuBarExtension {
 
@@ -17,6 +20,9 @@ final class PeopleMainMenuBarExtension
     return 1200;
   }
 
+  /**
+   * @return array<PHUIButtonView>
+   */
   public function buildMainMenus() {
     $viewer = $this->getViewer();
     $application = $this->getApplication();
@@ -63,7 +69,6 @@ final class PeopleMainMenuBarExtension
     $user_view = id(new PHUIObjectItemListView())
       ->setViewer($viewer)
       ->setFlush(true)
-      ->setSimple(true)
       ->addItem($person_to_show)
       ->addClass('phabricator-core-user-profile-object');
 

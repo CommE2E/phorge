@@ -2,28 +2,6 @@
 
 abstract class PhabricatorConduitController extends PhabricatorController {
 
-  protected function buildSideNavView() {
-    $viewer = $this->getRequest()->getUser();
-
-    $nav = new AphrontSideNavFilterView();
-    $nav->setBaseURI(new PhutilURI($this->getApplicationURI()));
-
-    id(new PhabricatorConduitSearchEngine())
-      ->setViewer($viewer)
-      ->addNavigationItems($nav->getMenu());
-
-    $nav->addLabel('Logs');
-    $nav->addFilter('log', pht('Call Logs'));
-
-    $nav->selectFilter(null);
-
-    return $nav;
-  }
-
-  public function buildApplicationMenu() {
-    return $this->buildSideNavView()->getMenu();
-  }
-
   protected function renderExampleBox(ConduitAPIMethod $method, $params) {
     $viewer = $this->getViewer();
 
@@ -32,6 +10,9 @@ abstract class PhabricatorConduitController extends PhabricatorController {
 
     $curl_example = id(new PHUIPropertyListView())
       ->addRawContent($this->renderExample($method, 'curl', $params));
+
+    $json_example = id(new PHUIPropertyListView())
+      ->addRawContent($this->renderExample($method, 'json', $params));
 
     $php_example = id(new PHUIPropertyListView())
       ->addRawContent($this->renderExample($method, 'php', $params));
@@ -79,6 +60,11 @@ abstract class PhabricatorConduitController extends PhabricatorController {
           ->appendChild($curl_example))
       ->addTab(
         id(new PHUITabView())
+          ->setName(pht('cURL (JSON)'))
+          ->setKey('json')
+          ->appendChild($json_example))
+      ->addTab(
+        id(new PHUITabView())
           ->setName(pht('PHP'))
           ->setKey('php')
           ->appendChild($php_example));
@@ -95,21 +81,33 @@ abstract class PhabricatorConduitController extends PhabricatorController {
     $kind,
     $params) {
 
-    switch ($kind) {
-      case 'arc':
-        $example = $this->buildArcanistExample($method, $params);
-        break;
-      case 'php':
-        $example = $this->buildPHPExample($method, $params);
-        break;
-      case 'curl':
-        $example = $this->buildCURLExample($method, $params);
-        break;
-      default:
-        throw new Exception(pht('Conduit client "%s" is not known.', $kind));
-    }
+    try {
+      switch ($kind) {
+        case 'arc':
+          return $this->buildArcanistExample($method, $params);
 
-    return $example;
+        case 'php':
+          return $this->buildPHPExample($method, $params);
+
+        case 'curl':
+          return $this->buildCURLExample($method, $params);
+
+        case 'json':
+          return $this->buildJSONExample($method, $params);
+
+        default:
+          throw new Exception(pht('Conduit client "%s" is not known.', $kind));
+      }
+    } catch (Throwable $ex) {
+      phlog($ex);
+      $message = pht(
+        'Failed to render example `%s`: %s.',
+        $kind,
+        $ex->getMessage());
+      return id(new PHUIInfoView())
+        ->setErrors(array($message))
+        ->setSeverity(PHUIInfoView::SEVERITY_NOTICE);
+    }
   }
 
   private function buildArcanistExample(
@@ -118,7 +116,11 @@ abstract class PhabricatorConduitController extends PhabricatorController {
 
     $parts = array();
 
-    $parts[] = '$ echo ';
+    $parts[] = phutil_tag(
+      'span',
+      array('class' => 'conduit-api-command-prefix'),
+      '$ ');
+    $parts[] = 'echo ';
     if ($params === null) {
       $parts[] = phutil_tag('strong', array(), '<json-parameters>');
     } else {
@@ -216,7 +218,11 @@ abstract class PhabricatorConduitController extends PhabricatorController {
 
     $linebreak = array('\\', phutil_tag('br'), '    ');
 
-    $parts[] = '$ curl ';
+    $parts[] = phutil_tag(
+      'span',
+      array('class' => 'conduit-api-command-prefix'),
+      '$ ');
+    $parts[] = 'curl ';
     $parts[] = phutil_tag(
       'strong',
       array('class' => 'real'),
@@ -252,6 +258,47 @@ abstract class PhabricatorConduitController extends PhabricatorController {
       }
 
       $parts[] = phutil_implode_html(array(' ', $linebreak), $lines);
+    }
+
+    return $this->renderExampleCode($parts);
+  }
+
+  private function buildJSONExample(
+    ConduitAPIMethod $method,
+    $params) {
+
+    $call_uri = '/api/'.$method->getAPIMethodName();
+
+    $parts = array();
+
+    $linebreak = array('\\', phutil_tag('br'), '    ');
+
+    $parts[] = '$ curl ';
+    $parts[] = phutil_tag(
+      'strong',
+      array('class' => 'real'),
+      csprintf('%R', PhabricatorEnv::getURI($call_uri)));
+    $parts[] = ' ';
+    $parts[] = $linebreak;
+
+    $parts[] = '-H "Content-Type: application/json" ';
+    $parts[] = $linebreak;
+    $parts[] = '-H "Authorization: ';
+    $parts[] = phutil_tag('strong', array(), 'api-token');
+    $parts[] = '" ';
+    $parts[] = $linebreak;
+
+    $parts[] = '-d';
+    $parts[] = ' ';
+
+    if ($params === null) {
+      $parts[] = phutil_tag('strong', array(), '<json-parameters>');
+    } else {
+      $params = $this->simplifyParams($params);
+      $params = id(new PhutilJSON())->encodeFormatted($params);
+      $params = trim($params);
+      $params = csprintf('%s', $params);
+      $parts[] = phutil_tag('strong', array('class' => 'real'), $params);
     }
 
     return $this->renderExampleCode($parts);

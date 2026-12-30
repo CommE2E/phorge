@@ -11,11 +11,18 @@ final class PhabricatorFavoritesProfileMenuEngine
     return "/favorites/menu/{$path}";
   }
 
+  /**
+   * Attach forms to menu items shown in top bar Favorites dropdown displayed
+   * for a logged-in user.
+   */
   protected function getBuiltinProfileItems($object) {
     $items = array();
     $viewer = $this->getViewer();
 
-    $engines = PhabricatorEditEngine::getAllEditEngines();
+    $engines = id(new PhabricatorEditEngineQuery())
+      ->setViewer($this->getViewer())
+      ->execute();
+
     $engines = msortv($engines, 'getQuickCreateOrderVector');
 
     foreach ($engines as $engine) {
@@ -35,6 +42,11 @@ final class PhabricatorFavoritesProfileMenuEngine
       }
     }
 
+    if (PhabricatorApplication::isClassInstalledForViewer(
+        PhabricatorFlagsApplication::class,
+        $viewer)) {
+      $items[] = $this->newFlagsItem();
+    }
     $items[] = $this->newDividerItem('tail');
     $items[] = $this->newManageItem()
       ->setMenuItemProperty('name', pht('Edit Favorites'));

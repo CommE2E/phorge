@@ -2,10 +2,6 @@
  * @provides phui-oi-list-view-css
  */
 
-.phui-oi {
-  border-left-width: 0;
-}
-
 ul.phui-oi-list-view {
   padding: 8px;
   list-style: none;
@@ -35,10 +31,10 @@ ul.phui-oi-list-view {
 .phui-oi {
   border-style: solid;
   border-color: {$lightgreyborder};
-  margin: 5px 0;
+  border-left-width: 0;
+  margin: 5px 0 4px;
   overflow: hidden;
   background: {$page.content};
-  margin-bottom: 4px;
 }
 
 .phui-oi .phui-icon-view {
@@ -96,7 +92,6 @@ ul.phui-oi-list-view {
 .device-phone .phui-oi-name {
   overflow: visible;
   white-space: normal;
-  font-weight: bold;
 }
 
 .phui-oi-link {
@@ -152,47 +147,70 @@ ul.phui-oi-list-view {
   color: {$darkgreytext};
 }
 
-.phui-oi-table {
-  display: table;
-  table-layout: fixed;
+.phui-oi-table,
+.phui-oi-table-row {
   width: 100%;
 }
 
 .phui-oi-table-row {
-  display: table-row;
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
 }
 
 .phui-oi-col0 {
   width: 20px;
-  display: table-cell;
-  vertical-align: middle;
+  display: block;
+  flex: 0 0 auto;
+  align-self: center;
   padding-left: 4px;
 }
 
 .device-phone .phui-oi-col0 {
-  vertical-align: top;
   padding-top: 8px;
+  padding-left: 4px;
+  width: 20px;
+  display: table-cell;
+  vertical-align: top;
 }
 
 .phui-oi-col1 {
-  display: table-cell;
-  vertical-align: top;
+  flex: 1 1 auto;
+  min-width: 100px;
+  overflow: hidden;
 }
 
 .phui-oi-col2 {
-  width: 160px;
-  display: table-cell;
-  vertical-align: top;
+  flex: 0 0 auto;
+  max-width: 100%;
+  white-space: nowrap;
 }
 
-.phui-oi-col2.phui-oi-side-column {
-  width: 200px;
+/* Keep icon and label on one line */
+.phui-oi-col2 .phui-object-icon-pane,
+.phui-oi-col2 .phui-oi-icons,
+.phui-oi-col2 .phui-oi-icon {
+  white-space: nowrap;
 }
 
 .device-phone .phui-oi-col1,
 .device-phone .phui-oi-col2 {
   display: block;
   width: auto;
+}
+
+.device-phone .phui-oi-col2 .phui-oi-icon {
+  text-align: left;
+}
+
+.device-phone .phui-oi-table {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.device-phone .phui-oi-table-row {
+  display: table-row;
 }
 
 /* - Item Actions --------------------------------------------------------------
@@ -206,7 +224,6 @@ ul.phui-oi-list-view {
   right: 4px;
   top: 4px;
   bottom: 4px;
-  vertical-align: middle;
   text-align: right;
 }
 
@@ -332,9 +349,13 @@ ul.phui-oi-list-view {
 
 .phui-oi-attribute {
   display: inline-block;
-  color: {$greytext};
   vertical-align: top;
   margin-right: 4px;
+}
+
+.phui-oi-attribute,
+.phui-oi-attribute > .phui-icon-view {
+  color: {$greytext};
 }
 
 .phui-oi-attribute-spacer {
@@ -380,11 +401,6 @@ ul.phui-oi-icons {
   line-height: 18px;
 }
 
-.device-phone .phui-oi-icon {
-  text-align: left;
-  font-size: 13px;
-}
-
 /*
  * Items with icon 'none' still have on mobile, thus creating a weird vertical
  * margin for elements which follow
@@ -414,7 +430,7 @@ ul.phui-oi-icons {
 }
 
 .phui-oi.phui-oi-disabled .phui-oi-frame {
-  border-color: #d7d7d7;
+  border-color: rgba({$alphablue},0.1);
 }
 
 .phui-oi.phui-oi-disabled .phui-oi-objname {
@@ -509,7 +525,6 @@ ul.phui-oi-list-view .phui-oi-selected
   float: none;
   text-align: left;
   padding: 0 8px;
-  font-size: {$normalfontsize};
 }
 
 
@@ -668,13 +683,13 @@ ul.phui-oi-list-view .phui-oi-selected
 
 .phui-oi-col2.phui-oi-side-column {
   text-align: right;
-  vertical-align: middle;
+  align-self: center;
   padding-right: 4px;
+  width: 200px;
 }
 
 .device-phone .phui-oi-col2.phui-oi-side-column {
   padding: 0 8px 8px;
-  text-align: left;
 }
 
 .phui-oi-col0.phui-oi-checkbox {

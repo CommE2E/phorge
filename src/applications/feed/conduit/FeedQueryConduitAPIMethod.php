@@ -10,6 +10,10 @@ final class FeedQueryConduitAPIMethod extends FeedConduitAPIMethod {
     return pht('Query the feed for stories');
   }
 
+  public function isReadOnlyAPI() {
+    return true;
+  }
+
   private function getDefaultLimit() {
     return 100;
   }
@@ -43,6 +47,10 @@ final class FeedQueryConduitAPIMethod extends FeedConduitAPIMethod {
         pht(
           'Unsupported view type, possibles are: %s',
           $view_types),
+      'ERR-FILTER-PHIDS' =>
+        pht(
+          '"%s" must be a list of PHIDs.',
+          'filterPHIDs'),
     );
   }
 
@@ -62,7 +70,10 @@ final class FeedQueryConduitAPIMethod extends FeedConduitAPIMethod {
     $query = id(new PhabricatorFeedQuery())
       ->setViewer($user);
 
-    $filter_phids = $request->getValue('filterPHIDs');
+    $filter_phids = $request->getValue('filterPHIDs', array());
+    if (!is_array($filter_phids)) {
+      throw new ConduitException('ERR-FILTER-PHIDS');
+    }
     if ($filter_phids) {
       $query->withFilterPHIDs($filter_phids);
     }
@@ -96,7 +107,7 @@ final class FeedQueryConduitAPIMethod extends FeedConduitAPIMethod {
 
         try {
           $view = $story->renderView();
-        } catch (Exception $ex) {
+        } catch (Throwable $ex) {
           // When stories fail to render, just fail that story.
           phlog($ex);
           continue;

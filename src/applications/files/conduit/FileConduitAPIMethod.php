@@ -7,21 +7,10 @@ abstract class FileConduitAPIMethod extends ConduitAPIMethod {
       PhabricatorFilesApplication::class);
   }
 
-  protected function loadFileByPHID(PhabricatorUser $viewer, $file_phid) {
-    $file = id(new PhabricatorFileQuery())
-      ->setViewer($viewer)
-      ->withPHIDs(array($file_phid))
-      ->executeOne();
-    if (!$file) {
-      throw new Exception(pht('No such file "%s"!', $file_phid));
-    }
-
-    return $file;
-  }
-
   protected function loadFileChunks(
     PhabricatorUser $viewer,
     PhabricatorFile $file) {
+
     return $this->newChunkQuery($viewer, $file)
       ->execute();
   }
@@ -84,7 +73,7 @@ abstract class FileConduitAPIMethod extends ConduitAPIMethod {
   protected function decodeBase64($data) {
     $data = base64_decode($data, $strict = true);
     if ($data === false) {
-      throw new Exception(pht('Unable to decode base64 data!'));
+      throw new ConduitException('ERR-INVALID-DATA');
     }
     return $data;
   }

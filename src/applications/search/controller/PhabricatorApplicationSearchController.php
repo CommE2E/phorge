@@ -6,17 +6,7 @@ final class PhabricatorApplicationSearchController
   private $searchEngine;
   private $navigation;
   private $queryKey;
-  private $preface;
   private $activeQuery;
-
-  public function setPreface($preface) {
-    $this->preface = $preface;
-    return $this;
-  }
-
-  public function getPreface() {
-    return $this->preface;
-  }
 
   public function setQueryKey($query_key) {
     $this->queryKey = $query_key;
@@ -71,8 +61,6 @@ final class PhabricatorApplicationSearchController
     }
 
     $engine->setViewer($this->getRequest()->getUser());
-
-    $parent = $this->getDelegatingController();
   }
 
   public function processRequest() {
@@ -99,6 +87,7 @@ final class PhabricatorApplicationSearchController
     $parent = $this->getDelegatingController();
     $request = $this->getRequest();
     $user = $request->getUser();
+    /** @var PhabricatorApplicationSearchEngine */
     $engine = $this->getSearchEngine();
     $nav = $this->getNavigation();
     if (!$nav) {
@@ -172,10 +161,11 @@ final class PhabricatorApplicationSearchController
       }
     } else {
       $saved_query = $engine->buildSavedQueryFromRequest($request);
-
       // Save the query to generate a query key, so "Save Custom Query..." and
       // other features like "Bulk Edit" and "Export Data" work correctly.
-      $engine->saveQuery($saved_query);
+      if (!PhabricatorEnv::isReadOnly()) {
+        $engine->saveQuery($saved_query);
+      }
     }
 
     $this->activeQuery = $saved_query;
@@ -210,10 +200,6 @@ final class PhabricatorApplicationSearchController
 
     $form->appendChild($submit);
     $body = array();
-
-    if ($this->getPreface()) {
-      $body[] = $this->getPreface();
-    }
 
     if ($named_query) {
       $title = $named_query->getQueryName();
@@ -311,6 +297,15 @@ final class PhabricatorApplicationSearchController
             $box->appendChild($this->newOverflowingView());
           }
 
+          $page_size = $engine->getPageSize($saved_query);
+          $requested_page_size = $engine->getRequestedPageSize($saved_query);
+          if ($requested_page_size > $page_size) {
+            $box->appendChild(
+              $this->newPageSizeClampedView(
+                $requested_page_size,
+                $page_size));
+          }
+
           if ($list->getContent()) {
             $box->appendChild($list->getContent());
           }
@@ -377,6 +372,8 @@ final class PhabricatorApplicationSearchController
       } catch (PhabricatorSearchConstraintException $ex) {
         $exec_errors[] = $ex->getMessage();
       } catch (PhabricatorInvalidQueryCursorException $ex) {
+        $exec_errors[] = $ex->getMessage();
+      } catch (DateMalformedStringException $ex) {
         $exec_errors[] = $ex->getMessage();
       }
 
@@ -666,8 +663,9 @@ final class PhabricatorApplicationSearchController
         ));
     }
 
+    $engine_class = get_class($engine);
+
     foreach ($named_queries as $named_query) {
-      $class = get_class($engine);
       $key = $named_query->getQueryKey();
 
       $item = id(new PHUIObjectItemView())
@@ -700,7 +698,7 @@ final class PhabricatorApplicationSearchController
         if ($named_query->getID()) {
           $disable_href = '/search/delete/id/'.$named_query->getID().'/';
         } else {
-          $disable_href = '/search/delete/key/'.$key.'/'.$class.'/';
+          $disable_href = '/search/delete/key/'.$key.'/'.$engine_class.'/';
         }
 
         $item->addAction(
@@ -724,7 +722,7 @@ final class PhabricatorApplicationSearchController
       $item->addAction(
         id(new PHUIListItemView())
           ->setIcon("{$default_icon} {$default_color}")
-          ->setHref('/search/default/'.$key.'/'.$class.'/')
+          ->setHref('/search/default/'.$key.'/'.$engine_class.'/')
           ->setRenderNameAsTooltip(true)
           ->setName(pht('Make Default'))
           ->setWorkflow(true)
@@ -871,6 +869,22 @@ final class PhabricatorApplicationSearchController
       ->addClass('dropdown');
   }
 
+  private function newPageSizeClampedView($requested, $max) {
+    $message = pht(
+      'You requested %s results per page, but the maximum page size is %s.',
+      new PhutilNumber($requested),
+      new PhutilNumber($max));
+
+    return id(new PHUIInfoView())
+      ->setSeverity(PHUIInfoView::SEVERITY_WARNING)
+      ->setFlush(true)
+      ->setTitle(pht('Page Size Limited'))
+      ->setErrors(
+        array(
+          $message,
+        ));
+  }
+
   private function newOverflowingView() {
     $message = pht(
       'The query matched more than one page of results. Results are '.
@@ -933,7 +947,7 @@ final class PhabricatorApplicationSearchController
     $request = $this->getRequest();
     $viewer = $request->getUser();
 
-    $is_dev = PhabricatorEnv::getEnvConfig('phabricator.developer-mode');
+    $is_dev = $viewer->getUserSetting(PhorgeDeveloperToolsSettings::SETTINGKEY);
 
     $engine = $this->getSearchEngine();
     $engine_class = get_class($engine);
@@ -963,7 +977,6 @@ final class PhabricatorApplicationSearchController
     }
 
     if ($is_dev) {
-      $engine = $this->getSearchEngine();
       $nux_uri = $engine->getQueryBaseURI();
       $nux_uri = id(new PhutilURI($nux_uri))
         ->replaceQueryParam('nux', true);
@@ -972,10 +985,8 @@ final class PhabricatorApplicationSearchController
         ->setIcon('fa-user-plus')
         ->setName(pht('DEV: New User State'))
         ->setHref($nux_uri);
-    }
 
-    if ($is_dev) {
-      $overheated_uri = $this->getRequest()->getRequestURI()
+      $overheated_uri = $request->getRequestURI()
         ->replaceQueryParam('overheated', true);
 
       $actions[] = id(new PhabricatorActionView())

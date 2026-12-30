@@ -19,7 +19,6 @@ final class PhabricatorSearchRelationshipSourceController
     $source = $relationship->newSource();
     $query = new PhabricatorSavedQuery();
 
-    $action = $request->getURIData('action');
     $query_str = $request->getStr('query');
     $filter = $request->getStr('filter');
 
@@ -85,7 +84,7 @@ final class PhabricatorSearchRelationshipSourceController
     $objects = id(new PhabricatorObjectQuery())
       ->setViewer($viewer)
       ->requireCapabilities($capabilities)
-      ->withTypes($query->getParameter('types'))
+      ->withTypes($types)
       ->withNames(array($match))
       ->execute();
 

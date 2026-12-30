@@ -1957,6 +1957,10 @@ JX.install('DiffChangesetList', {
         JX.DOM.hide(done_button.getNode());
       }
 
+      var icon = new JX.PHUIXIconView()
+        .setIcon(changeset.getIcon())
+        .getNode();
+
       var path_view = [icon, ' ', changeset.getDisplayPath()];
 
       var buttons_attrs = {
@@ -1972,9 +1976,6 @@ JX.install('DiffChangesetList', {
 
       var buttons_view = JX.$N('div', buttons_attrs, buttons_list);
 
-      var icon = new JX.PHUIXIconView()
-        .setIcon(changeset.getIcon())
-        .getNode();
       JX.DOM.setContent(node, [buttons_view, path_view]);
 
       document.body.appendChild(node);

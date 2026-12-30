@@ -90,6 +90,11 @@ final class DivinerLiveBook extends DivinerDAO
     return $this->assertAttached($this->projectPHIDs);
   }
 
+  public function getSortKey(): string {
+    return id(new PhutilSortVector())
+      ->addInt($this->getConfig('order', 1000))
+      ->addString($this->getTitle());
+  }
 
 /* -(  PhabricatorPolicyInterface  )----------------------------------------- */
 
@@ -108,6 +113,7 @@ final class DivinerLiveBook extends DivinerDAO
       case PhabricatorPolicyCapability::CAN_EDIT:
         return $this->getEditPolicy();
     }
+    return PhabricatorPolicies::getFallbackPolicy($capability);
   }
 
   public function hasAutomaticCapability($capability, PhabricatorUser $viewer) {

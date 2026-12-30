@@ -133,7 +133,6 @@ final class DiffusionBrowseController extends DiffusionController {
     $hit_time_limit = $response['tooSlow'];
 
     $file_phid = $response['filePHID'];
-    $show_editor = false;
     if ($hit_byte_limit) {
       $corpus = $this->buildErrorCorpus(
         pht(
@@ -159,9 +158,7 @@ final class DiffusionBrowseController extends DiffusionController {
         return $file->getRedirectResponse();
       }
 
-      $data = $file->loadFileData();
-
-      $lfs_ref = $this->getGitLFSRef($repository, $data);
+      $lfs_ref = $this->getGitLFSRef($repository, $file);
       if ($lfs_ref) {
         if ($view == 'git-lfs') {
           $file = $this->loadGitLFSFile($lfs_ref);
@@ -179,8 +176,6 @@ final class DiffusionBrowseController extends DiffusionController {
 
         $corpus = $this->buildGitLFSCorpus($lfs_ref);
       } else {
-        $show_editor = true;
-
         $ref = id(new PhabricatorDocumentRef())
           ->setFile($file);
 
@@ -194,7 +189,7 @@ final class DiffusionBrowseController extends DiffusionController {
       }
     }
 
-    $bar = $this->buildButtonBar($drequest, $show_editor);
+    $bar = $this->buildButtonBar($drequest);
     $header = $this->buildHeaderView($drequest);
     $header->setHeaderIcon('fa-file-code-o');
 
@@ -279,8 +274,6 @@ final class DiffusionBrowseController extends DiffusionController {
     $request = $this->getRequest();
     $drequest = $this->getDiffusionRequest();
     $repository = $drequest->getRepository();
-
-    $reason = $results->getReasonForEmptyResultSet();
 
     $this->buildActionButtons($drequest, true);
     $details = $this->buildPropertyView($drequest);
@@ -444,12 +437,9 @@ final class DiffusionBrowseController extends DiffusionController {
   }
 
   private function buildButtonBar(
-    DiffusionRequest $drequest,
-    $show_editor) {
+    DiffusionRequest $drequest) {
 
     $viewer = $this->getViewer();
-    $base_uri = $this->getRequest()->getRequestURI();
-
     $repository = $drequest->getRepository();
     $path = $drequest->getPath();
     $line = nonempty((int)$drequest->getLine(), 1);
@@ -487,7 +477,7 @@ final class DiffusionBrowseController extends DiffusionController {
           ->setIcon('fa-pencil')
           ->setID('editor_link')
           ->setMetadata(array('template' => $editor_template))
-          ->setDisabled(!$editor_uri)
+          ->setDisabled(false)
           ->setColor(PHUIButtonView::GREY);
     }
 
@@ -497,6 +487,11 @@ final class DiffusionBrowseController extends DiffusionController {
     return $bar;
   }
 
+  /**
+   * List Owner Packages for the currently displayed file or directory.
+   *
+   * @return PHUIObjectBoxView|null
+   */
   private function buildOwnersList(DiffusionRequest $drequest) {
     $viewer = $this->getViewer();
 
@@ -903,7 +898,7 @@ final class DiffusionBrowseController extends DiffusionController {
       $tags = mpull($tags, null, 'getName');
       $tag = idx($tags, $symbolic);
 
-      if ($tag && strlen($tag->getMessage())) {
+      if ($tag && phutil_nonempty_string($tag->getMessage())) {
         $view->addSectionHeader(
           pht('Tag Content'), 'fa-tag');
         $view->addTextContent($this->markupText($tag->getMessage()));
@@ -917,8 +912,21 @@ final class DiffusionBrowseController extends DiffusionController {
     return null;
   }
 
+  /**
+   * List open revisions in Differential which touch the currently displayed
+   * file or directory.
+   *
+   * @return PHUIObjectBoxView|null
+   */
   private function buildOpenRevisions() {
     $viewer = $this->getViewer();
+
+    $have_differential = PhabricatorApplication::isClassInstalledForViewer(
+      PhabricatorDifferentialApplication::class,
+      $viewer);
+    if (!$have_differential) {
+      return null;
+    }
 
     $drequest = $this->getDiffusionRequest();
     $repository = $drequest->getRepository();
@@ -926,8 +934,10 @@ final class DiffusionBrowseController extends DiffusionController {
 
     $recent = (PhabricatorTime::getNow() - phutil_units('30 days in seconds'));
 
-    $revisions = id(new DifferentialRevisionQuery())
-      ->setViewer($viewer)
+    $engine = id(new DifferentialRevisionSearchEngine())
+      ->setViewer($viewer);
+
+    $query = $engine->newQuery()
       ->withPaths(array($path))
       ->withRepositoryPHIDs(array($repository->getPHID()))
       ->withIsOpen(true)
@@ -935,21 +945,16 @@ final class DiffusionBrowseController extends DiffusionController {
       ->setOrder(DifferentialRevisionQuery::ORDER_MODIFIED)
       ->setLimit(10)
       ->needReviewers(true)
-      ->needFlags(true)
-      ->needDrafts(true)
-      ->execute();
+      ->needDrafts(true);
 
-    if (!$revisions) {
+    $results = $engine->executeQueryAndRender($query);
+    $list = $results->getContent();
+    if ($list->getObjectList()->isEmpty()) {
       return null;
     }
 
     $header = id(new PHUIHeaderView())
       ->setHeader(pht('Recent Open Revisions'));
-
-    $list = id(new DifferentialRevisionListView())
-      ->setViewer($viewer)
-      ->setRevisions($revisions)
-      ->setNoBox(true);
 
     $view = id(new PHUIObjectBoxView())
       ->setHeader($header)
@@ -960,10 +965,21 @@ final class DiffusionBrowseController extends DiffusionController {
     return $view;
   }
 
-  private function getGitLFSRef(PhabricatorRepository $repository, $data) {
+  /**
+   * @return PhabricatorRepositoryGitLFSRef|null
+   */
+  private function getGitLFSRef(PhabricatorRepository $repository, $file) {
     if (!$repository->canUseGitLFS()) {
       return null;
     }
+
+    // https://github.com/git-lfs/git-lfs/blob/main/docs/spec.md?plain=1 spec
+    // says that "Pointer files must be less than 1024 bytes in size".
+    if ($file->getByteSize() > 1024) {
+      return null;
+    }
+
+    $data = $file->loadFileData();
 
     $lfs_pattern = '(^version https://git-lfs\\.github\\.com/spec/v1[\r\n])';
     if (!preg_match($lfs_pattern, $data)) {

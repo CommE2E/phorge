@@ -48,7 +48,6 @@ a.phui-tag-view:hover {
   width: 5px;
   height: 5px;
   margin-right: 4px;
-  top: -1px;
   border-radius: 5px;
   border: 1px solid transparent;
 }
@@ -63,7 +62,7 @@ a.phui-tag-view:hover {
 
 .phui-tag-type-state {
   color: #ffffff;
-  text-shadow: rgba(100, 100, 100, 0.40) 0px -1px 1px;
+  text-shadow: rgba(100, 100, 100, 0.40) 0 -1px 1px;
 }
 
 .phui-tag-type-object,

@@ -39,7 +39,6 @@ final class DifferentialRevisionQuery
   private $needReviewers = false;
   private $needReviewerAuthority;
   private $needDrafts;
-  private $needFlags;
 
 
 /* -(  Query Configuration  )------------------------------------------------ */
@@ -302,11 +301,6 @@ final class DifferentialRevisionQuery
     return $this;
   }
 
-  public function needFlags($need_flags) {
-    $this->needFlags = $need_flags;
-    return $this;
-  }
-
   public function needDrafts($need_drafts) {
     $this->needDrafts = $need_drafts;
     return $this;
@@ -432,19 +426,6 @@ final class DifferentialRevisionQuery
   protected function didFilterPage(array $revisions) {
     $viewer = $this->getViewer();
 
-    if ($this->needFlags) {
-      $flags = id(new PhabricatorFlagQuery())
-        ->setViewer($viewer)
-        ->withOwnerPHIDs(array($viewer->getPHID()))
-        ->withObjectPHIDs(mpull($revisions, 'getPHID'))
-        ->execute();
-      $flags = mpull($flags, null, 'getObjectPHID');
-      foreach ($revisions as $revision) {
-        $revision->attachFlag(
-          $viewer,
-          idx($flags, $revision->getPHID()));
-      }
-    }
 
     if ($this->needDrafts) {
       PhabricatorDraftEngine::attachDrafts(
@@ -475,19 +456,15 @@ final class DifferentialRevisionQuery
         $this->reviewers = $basic_reviewers;
         $selects[] = $this->buildSelectStatement($conn);
 
-        // Build the query where the responsible users are reviewers, or
-        // projects they are members of are reviewers.
+        // Build the query where the responsibles are reviewers.
         $this->authors = $basic_authors;
         $this->reviewers = array_merge($basic_reviewers, $this->responsibles);
         $selects[] = $this->buildSelectStatement($conn);
 
+      } finally {
         // Put everything back like it was.
         $this->authors = $basic_authors;
         $this->reviewers = $basic_reviewers;
-      } catch (Exception $ex) {
-        $this->authors = $basic_authors;
-        $this->reviewers = $basic_reviewers;
-        throw $ex;
       }
     } else {
       $selects[] = $this->buildSelectStatement($conn);
@@ -951,6 +928,7 @@ final class DifferentialRevisionQuery
   private function loadHashes(
     AphrontDatabaseConnection $conn_r,
     array $revisions) {
+
     assert_instances_of($revisions, DifferentialRevision::class);
 
     $data = queryfx_all(

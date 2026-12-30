@@ -109,8 +109,6 @@ final class PhabricatorSourceCodeView extends AphrontView {
     $wrote_anchor = false;
 
     $coverage = $this->getCoverage();
-    $coverage_count = count($coverage);
-    $coverage_data = ipull($coverage, 'data');
 
     // TODO: Modularize this properly, see T13125.
     $coverage_map = array(
@@ -144,6 +142,7 @@ final class PhabricatorSourceCodeView extends AphrontView {
             'href' => $line_href,
             'data-n' => $line_number,
             'id' => $line_id,
+            'aria-label' => pht('Go to line %d', $line_number),
           ));
       } else {
         $tag_number = phutil_tag(
@@ -210,6 +209,7 @@ final class PhabricatorSourceCodeView extends AphrontView {
             'th',
             array(
               'class' => 'phabricator-source-line',
+              'scope' => 'row',
             ),
             $tag_number),
           phutil_tag(

@@ -26,22 +26,47 @@ final class FileUploadChunkConduitAPIMethod
 
   protected function defineErrorTypes() {
     return array(
+      'ERR-NO-DATA' => pht('Field "%s" must be non-empty.', 'data'),
       'ERR-BAD-PHID' => pht('Must pass a PHID.'),
+      'ERR-UNSUPPORTED-ENCODING' => pht('Unsupported encoding.'),
+      'ERR-NO-SUCH-FILE' => pht('There is no file with the given PHID.'),
+      'ERR-INVALID-DATA' => pht(
+        'Field "%s" must be valid Base64 when "%s" is set to "%s".',
+        'data',
+          'dataEncoding',
+          'base64'),
     );
   }
 
   protected function execute(ConduitAPIRequest $request) {
-    $viewer = $request->getUser();
+    $viewer = $request->getViewer();
 
     $file_phid = $request->getValue('filePHID');
     if (!$file_phid) {
       throw new ConduitException('ERR-BAD-PHID');
     }
-    $file = $this->loadFileByPHID($viewer, $file_phid);
+
+    $file = id(new PhabricatorFileQuery())
+      ->setViewer($viewer)
+      ->requireCapabilities(
+        array(
+            PhabricatorPolicyCapability::CAN_VIEW,
+            PhabricatorPolicyCapability::CAN_EDIT,
+        ))
+      ->withPHIDs(array($file_phid))
+      ->executeOne();
+    if (!$file) {
+      throw new ConduitException('ERR-NO-SUCH-FILE');
+    }
 
     $start = $request->getValue('byteStart');
 
     $data = $request->getValue('data');
+
+    if ($data === null) {
+      throw new ConduitException('ERR-NO-DATA');
+    }
+
     $encoding = $request->getValue('dataEncoding');
     switch ($encoding) {
       case 'base64':
@@ -50,7 +75,7 @@ final class FileUploadChunkConduitAPIMethod
       case null:
         break;
       default:
-        throw new Exception(pht('Unsupported data encoding.'));
+        throw new ConduitException('ERR-UNSUPPORTED-ENCODING');
     }
     $length = strlen($data);
 

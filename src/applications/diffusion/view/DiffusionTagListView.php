@@ -34,6 +34,7 @@ final class DiffusionTagListView extends DiffusionView {
     $buildables = $this->loadBuildables($this->commits);
 
     $list = id(new PHUIObjectItemListView())
+      ->setViewer($viewer)
       ->setFlush(true)
       ->addClass('diffusion-history-list');
     foreach ($this->tags as $tag) {
@@ -92,6 +93,7 @@ final class DiffusionTagListView extends DiffusionView {
             ->setTag('a')
             ->setIcon('fa-balance-scale')
             ->setToolTip(pht('Compare'))
+            ->setAuralLabel(pht('Compare'))
             ->setButtonType(PHUIButtonView::BUTTONTYPE_SIMPLE)
             ->setWorkflow(true)
             ->setHref($compare_uri));
@@ -109,6 +111,7 @@ final class DiffusionTagListView extends DiffusionView {
       $button_bar->addButton(
         id(new PHUIButtonView())
           ->setTooltip(pht('Browse'))
+          ->setAuralLabel(pht('Browse'))
           ->setIcon('fa-code')
           ->setHref($browse_href)
           ->setTag('a')
